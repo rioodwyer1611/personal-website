@@ -27,13 +27,15 @@
         {text: '[######.................]', style: 'normal', charTimeMs: 1, pauseMs: Math.floor(Math.random() * BASEPAUSE)},
         {text: '[##############.........]', style: 'normal', charTimeMs: 1, pauseMs: Math.floor(Math.random() * BASEPAUSE)},
         {text: '[#####################..]', style: 'normal', charTimeMs: 1, pauseMs: Math.floor(Math.random() * BASEPAUSE)},
-		{text: '...', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
+		{text: '- - -', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
         {text: 'ERROR', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
-        {text: '...', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
-		{text: 'Error at line 42', style: 'normal', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
-		{text: 'Error at line 1001', style: 'normal', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
-		{text: 'Error at line 2048', style: 'normal', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
-		{text: 'Something is wrong', style: 'normal', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE}
+        {text: '- - -', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
+		{text: 'Error at line 42', style: 'warning', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
+		{text: 'Error at line 1001', style: 'warning', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
+		{text: 'Error at line 2048', style: 'warning', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
+        {text: 'Analysing...', style: 'normal', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
+        {text: 'Assessing...', style: 'normal', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
+		{text: 'Something is wrong', style: 'warning', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE}
 	];
 
     const FLOODSTART = LINES.length;
