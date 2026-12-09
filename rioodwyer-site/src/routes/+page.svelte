@@ -7,7 +7,7 @@
 </script>
 
 {#if stage === 'crash'}
-	<Crash />
+	<Crash ondone={() => (stage = 'terminal')} />
 {:else if stage === 'key'}
 	<button onclick={() => (stage = 'terminal')}>key pressed</button>
 {:else}

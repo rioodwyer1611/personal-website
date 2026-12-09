@@ -37,7 +37,6 @@
         </nav>
         <section>
             <h1>RIO O'DWYER</h1>
-            <p>Profile text goes here.</p>
             <span class="cursor"></span>
         </section>
     </div>
