@@ -1,2 +1,15 @@
-<h1>Hi! Welcome to Rio's Website</h1>
-<p>This is in the works so check out <a href="https://www.linkedin.com/in/rio-o-dwyer">my linkedin</a> for more!</p>
+<script lang="ts">
+	import Crash from '#lib/components/Crash.svelte'
+	import Terminal from '#lib/components/Terminal.svelte';
+
+	type Stage = 'crash' | 'key' | 'terminal';
+	let stage: Stage = $state('crash');
+</script>
+
+{#if stage === 'crash'}
+	<Crash />
+{:else if stage === 'key'}
+	<button onclick={() => (stage = 'terminal')}>key pressed</button>
+{:else}
+	<Terminal />
+{/if}
