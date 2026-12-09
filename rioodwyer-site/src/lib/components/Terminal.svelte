@@ -1,3 +1,62 @@
+<script lang="ts">
+    import { onMount } from 'svelte';
+
+    const TRACKS = [
+        '/audio/one.mp3',
+        '/audio/two.mp3',
+        '/audio/three.mp3',
+        '/audio/four.mp3',
+        '/audio/five.mp3',
+        '/audio/six.mp3',
+    ]
+
+    function pick(except?: string) {
+		const pool = except ? TRACKS.filter((track) => track !== except) : TRACKS;
+		return pool[Math.floor(Math.random() * pool.length)];
+	}
+
+    onMount(() => {
+        let current = pick();
+        const audio = new Audio(current);
+        
+        const ctx = new AudioContext();
+        const source = ctx.createMediaElementSource(audio);
+
+        const low = ctx.createBiquadFilter();
+        low.type = 'lowpass';
+        low.frequency.value = 1600;
+
+		const gain = ctx.createGain();
+		gain.gain.value = 0.45;
+		source.connect(low).connect(gain).connect(ctx.destination);
+		
+        const advance = () => {
+			current = pick(current);
+			audio.src = current;
+			void audio.play();
+		};
+
+		audio.addEventListener('ended', advance);
+
+		const start = () => {
+			void ctx.resume().then(() => audio.play());
+            if (ctx.state === 'running') {
+                window.removeEventListener('pointerdown', start, true);
+                window.removeEventListener('keydown', start, true);
+            }
+		};
+
+        window.addEventListener('pointerdown', start, true);
+        window.addEventListener('keydown', start, true);
+
+        void audio.play().then(() => ctx.resume()).then(() => {
+            if (ctx.state === 'running') {
+                window.removeEventListener('pointerdown', start, true);
+                window.removeEventListener('keydown', start, true);
+            }}).catch(() => {});
+	});
+</script>
+
 <style>
     .crt {
         position: fixed;
