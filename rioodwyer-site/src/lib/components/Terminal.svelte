@@ -21,6 +21,32 @@
         display: flex;
         
     }
+
+    .lines {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .lines::after {
+    content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: -25vh;
+        height: 25vh;
+        background: linear-gradient(to bottom, transparent, rgb(92 242 176 / 0.07), transparent);
+        animation: beam 12s linear infinite;
+    }
+
+    @keyframes beam {
+        to {
+            transform: translateY(150vh);
+        }
+    }
+
 </style>
 
 <div class="crt">
@@ -40,4 +66,6 @@
             <span class="cursor"></span>
         </section>
     </div>
+
+    <div class="lines"></div>
 </div>

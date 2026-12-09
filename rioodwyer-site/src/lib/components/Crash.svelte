@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from 'svelte';
 
-    type Style = 'normal' | 'error';
+    type Style = 'normal' | 'error' | 'warning';
     type Line = { text: string; style: Style; charTimeMs: number; pauseMs: number };
 
     const BASEPAUSE = 500;
@@ -12,21 +12,24 @@
     const ROWS = 26;
     const COUNTMAX = 10;
     const COUNTMIN = 2;
-    const repeat = Math.floor(Math.min(BASECHARTIME / SCALE, BASEPAUSE / SCALE))
+    const REPEAT = Math.floor(Math.min(BASECHARTIME / SCALE, BASEPAUSE / SCALE))
     const END_PAUSE_MS = 1200;
 
     let line = $state(0);
     let char = $state(0);
     let start = $derived(Math.max(0, line - (ROWS - 1)));
     let { ondone }: { ondone: () => void } = $props();
+    let nextAt = 0;
 
     const LINES: Line[] = [
 		{text: 'Loading SimulacRio', style: 'normal', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
-        {text: '[#......................]', style: 'normal', charTimeMs: 0, pauseMs: Math.floor(Math.random() * BASEPAUSE)},
-        {text: '[######.................]', style: 'normal', charTimeMs: 0, pauseMs: Math.floor(Math.random() * BASEPAUSE)},
-        {text: '[##############.........]', style: 'normal', charTimeMs: 0, pauseMs: Math.floor(Math.random() * BASEPAUSE)},
-        {text: '[#####################..]', style: 'normal', charTimeMs: 0, pauseMs: Math.floor(Math.random() * BASEPAUSE)},
-		{text: 'Error has occurred', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
+        {text: '[#......................]', style: 'normal', charTimeMs: 1, pauseMs: Math.floor(Math.random() * BASEPAUSE)},
+        {text: '[######.................]', style: 'normal', charTimeMs: 1, pauseMs: Math.floor(Math.random() * BASEPAUSE)},
+        {text: '[##############.........]', style: 'normal', charTimeMs: 1, pauseMs: Math.floor(Math.random() * BASEPAUSE)},
+        {text: '[#####################..]', style: 'normal', charTimeMs: 1, pauseMs: Math.floor(Math.random() * BASEPAUSE)},
+		{text: '...', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
+        {text: 'ERROR', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
+        {text: '...', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
 		{text: 'Error at line 42', style: 'normal', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
 		{text: 'Error at line 1001', style: 'normal', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
 		{text: 'Error at line 2048', style: 'normal', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
@@ -35,7 +38,7 @@
 
     const FLOODSTART = LINES.length;
 
-    for (let i = 0; i < repeat; i += 4) {
+    for (let i = 0; i < REPEAT; i += 4) {
             LINES.push({
                 text: 'Something is wrong', 
                 style: 'error', 
@@ -58,6 +61,8 @@
         "What am I"
     ]
 
+
+    // HELPER FUNCTIONS:
     // Function for the Big Flood of Code
     function randomCount(min: number, max: number) {
         return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -68,6 +73,7 @@
         return options[randomCount(0, options.length - 1)];
     }
 
+    // Flood of lines animation:
     for (let i = 0; i < FLOODCOUNT; i++) {
         LINES.push({
             text: ' '.repeat(randomCount(COUNTMIN, COUNTMAX)) + randomText(CRASHTEXT),
@@ -81,6 +87,28 @@
         // Runs once when first built
         let timer: ReturnType<typeof setTimeout>;
 
+        // function for Fixing Tickspeed of Flood Lines on deploy
+        function floodTick() {
+            // Adjust flood speed to browser performance.
+            const curr = performance.now();
+            if (nextAt === 0) {
+                nextAt = curr;
+            }
+
+            while (line < LINES.length && curr >= nextAt) {
+                nextAt += LINES[line].pauseMs;
+                line += 1;
+                char = 0;
+            }
+
+            if (line < LINES.length) {
+                timer = setTimeout(floodTick, Math.max(0, nextAt - performance.now()));
+            } else {
+                timer = setTimeout(ondone, END_PAUSE_MS);
+            }
+
+        }
+
         function tick() {
             if (line >= LINES.length) {
                 return;
@@ -92,7 +120,9 @@
             } else {
                 line += 1;
                 char = 0;
-                if (line < LINES.length) {
+                if (line === FLOODSTART) {
+                    floodTick();
+                } else if (line < LINES.length) {
                     timer = setTimeout(tick, LINES[line].pauseMs);
                 } else {
                     timer = setTimeout(ondone, END_PAUSE_MS);
@@ -109,15 +139,6 @@
 </script>
 
 <style>
-    .lines {
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background:
-            repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.15) 0 4px, transparent 4px 10px);
-        animation: roll 1s linear infinite;
-    }
-
     .error {
         color: #ff5a4e;
         text-shadow:
@@ -125,10 +146,17 @@
             0 0 10px rgb(241 47 47 / 0.8);
     }
 
+    .warning {
+        color: #f2ff3c;
+        text-shadow:
+            0 0 3px rgba(255 251 0 / 0.9),
+            0 0 10px rgba(199 201 44 / 0.8);
+    }
+
     .cursor {
         display: inline-block;
         width: 0.65rem;
-        height: 1em;
+        height: 1.1em;
         vertical-align: text-bottom;
         background: currentColor;
         animation: blink 1s steps(1) infinite;
@@ -159,22 +187,10 @@
         margin: 0;
     }
 
-    .glass {
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.5));
-        pointer-events: none;
-    }
 
     @keyframes blink {
         50% {
             opacity: 0;
-        }
-    }
-
-    @keyframes roll {
-        to {
-            background-position: 0 10px;
         }
     }
 
@@ -195,6 +211,4 @@
         <p><span class="cursor"></span></p>
     {/if}
 
-    <div class="lines"></div>
-    <div class="glass"></div>
 </div>
