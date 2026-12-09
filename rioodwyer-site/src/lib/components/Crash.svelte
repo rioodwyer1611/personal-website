@@ -5,7 +5,7 @@
     type Line = { text: string; style: Style; charTimeMs: number; pauseMs: number };
 
     const BASEPAUSE = 500;
-    const SCALE = 3;
+    const SCALE = 2;
     const BASECHARTIME = 45;
     const FLOODCOUNT = 200;
     const FLOODSCALE = 0.9;
@@ -17,30 +17,31 @@
 
     let line = $state(0);
     let char = $state(0);
-    let start = $derived(Math.max(0, line - (ROWS - 1)));
+    let start = $derived(line < FLOODEND ? Math.max(0, line - (ROWS - 1)) : FLOODEND);
     let { ondone }: { ondone: () => void } = $props();
     let nextAt = 0;
+    
 
     const LINES: Line[] = [
 		{text: 'Loading SimulacRio', style: 'normal', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
-        {text: '[#......................]', style: 'normal', charTimeMs: 1, pauseMs: Math.floor(Math.random() * BASEPAUSE)},
-        {text: '[######.................]', style: 'normal', charTimeMs: 1, pauseMs: Math.floor(Math.random() * BASEPAUSE)},
-        {text: '[##############.........]', style: 'normal', charTimeMs: 1, pauseMs: Math.floor(Math.random() * BASEPAUSE)},
-        {text: '[#####################..]', style: 'normal', charTimeMs: 1, pauseMs: Math.floor(Math.random() * BASEPAUSE)},
-		{text: '- - -', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
-        {text: 'ERROR', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
+        {text: '[#......................]', style: 'normal', charTimeMs: 10, pauseMs: Math.max(BASEPAUSE, Math.floor(Math.random() * BASEPAUSE * SCALE))},
+        {text: '[######.................]', style: 'normal', charTimeMs: 10, pauseMs: Math.max(BASEPAUSE, Math.floor(Math.random() * BASEPAUSE * SCALE))},
+        {text: '[##############.........]', style: 'normal', charTimeMs: 10, pauseMs: Math.max(BASEPAUSE, Math.floor(Math.random() * BASEPAUSE * SCALE))},
+        {text: '[#####################..]', style: 'normal', charTimeMs: 10, pauseMs: Math.max(BASEPAUSE, Math.floor(Math.random() * BASEPAUSE * SCALE))},
+		{text: '- - -', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE * 2},
+        {text: 'ERROR', style: 'error', charTimeMs: BASECHARTIME * 2, pauseMs: BASEPAUSE * 3},
         {text: '- - -', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
 		{text: 'Error at line 42', style: 'warning', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
 		{text: 'Error at line 1001', style: 'warning', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
 		{text: 'Error at line 2048', style: 'warning', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
         {text: 'Analysing...', style: 'normal', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
         {text: 'Assessing...', style: 'normal', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
-		{text: 'Something is wrong', style: 'warning', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE}
+		{text: 'Something is wrong', style: 'warning', charTimeMs: 1, pauseMs: BASEPAUSE}
 	];
 
     const FLOODSTART = LINES.length;
 
-    for (let i = 0; i < REPEAT; i += 4) {
+    for (let i = 0; i < REPEAT; i += 5) {
             LINES.push({
                 text: 'Something is wrong', 
                 style: 'error', 
@@ -84,6 +85,19 @@
             pauseMs: Math.max(SCALE, Math.round(BASEPAUSE * FLOODSCALE ** i))
         });
     }
+    
+    const FLOODEND = LINES.length
+
+    LINES.push(
+    { text: 'Rebooting...', style: 'normal', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE * 2 },
+    { text: '[#......................]', style: 'normal', charTimeMs: 1, pauseMs: Math.max(BASEPAUSE, Math.floor(Math.random() * BASEPAUSE * SCALE))},
+    { text: '[######.................]', style: 'normal', charTimeMs: 1, pauseMs: Math.max(BASEPAUSE, Math.floor(Math.random() * BASEPAUSE * SCALE))},
+    { text: '[##############.........]', style: 'normal', charTimeMs: 1, pauseMs: Math.max(BASEPAUSE, Math.floor(Math.random() * BASEPAUSE * SCALE))},
+    { text: '[#####################..]', style: 'normal', charTimeMs: 1, pauseMs: Math.max(BASEPAUSE, Math.floor(Math.random() * BASEPAUSE * SCALE))},
+    { text: '...', style: 'normal', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE },
+    { text: '...', style: 'normal', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE },
+    { text: 'Access Granted', style: 'normal', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE * 2 }
+    );
 
     onMount(() => {
         // Runs once when first built
@@ -103,10 +117,10 @@
                 char = 0;
             }
 
-            if (line < LINES.length) {
+            if (line < FLOODEND) {
                 timer = setTimeout(floodTick, Math.max(0, nextAt - performance.now()));
             } else {
-                timer = setTimeout(ondone, END_PAUSE_MS);
+                timer = setTimeout(tick, LINES[line].pauseMs);
             }
 
         }
@@ -149,10 +163,10 @@
     }
 
     .warning {
-        color: #f2ff3c;
+        color: rgb(188, 207, 21);
         text-shadow:
-            0 0 3px rgba(255 251 0 / 0.9),
-            0 0 10px rgba(199 201 44 / 0.8);
+            0 0 3px rgba(162 242 92 / 0.9),
+            0 0 10px rgba(192 242 92 / 0.8);
     }
 
     .cursor {
@@ -206,8 +220,7 @@
 
     {#if active}
         <p class={active.style}>
-            {active.text.slice(0, char)}
-            {#if line < FLOODSTART}<span class="cursor"></span>{/if}
+            {active.text.slice(0, char)}{#if line < FLOODSTART || line >= FLOODEND }<span class="cursor"></span>{/if}
         </p>
     {:else}
         <p><span class="cursor"></span></p>
