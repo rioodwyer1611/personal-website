@@ -1,2 +1,42 @@
 @import 'tailwindcss';
-@plugin '@tailwindcss/typography';
+
+.cursor {
+    display: inline-block;
+    width: 0.65rem;
+    height: 1.1em;
+    vertical-align: text-bottom;
+    background: currentColor;
+    animation: blink 1s steps(1) infinite;
+}
+
+
+.screen {
+    position: fixed;
+    inset: 0;
+    padding: 2.5rem 3rem;
+    background: #0b100d;
+    color: #5cf2b0;
+    font:
+        20px/1.45 ui-monospace,
+        'SF Mono',
+        Menlo,
+        monospace;
+
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-shadow:
+        0 0 3px rgb(92 242 176 / 0.9),
+        0 0 10px rgb(92 242 176 / 0.8);
+}
+
+.screen p {
+    white-space: pre;
+    margin: 0;
+}
+
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}

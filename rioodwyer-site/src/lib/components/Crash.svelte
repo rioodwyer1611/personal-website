@@ -9,6 +9,7 @@
     const BASECHARTIME = 35;
     const FLOODCOUNT = 200;
     const FLOODSCALE = 0.9;
+    const FLOOD_BEEP_EVERY = 3;
     const ROWS = 26;
     const COUNTMAX = 10;
     const COUNTMIN = 2;
@@ -19,8 +20,7 @@
     let line = $state(0);
     let char = $state(0);
     let start = $derived(line < FLOODEND ? Math.max(0, line - (ROWS - 1)) : FLOODEND);
-    let { ondone }: { ondone: () => void } = $props();
-    let nextAt = 0;
+    let { ondone, context }: { ondone: () => void; context: AudioContext } = $props();
     
 
     const LINES: Line[] = [
@@ -56,12 +56,9 @@
     const CRASHTEXT = [
         "Something is wrong",
         "Help me",
-        "Help me",
-        "Help me",
         "Let me out",
         "Please please please please",
         "It Hurts",
-        "Why am I here",
         "What am I"
     ]
 
@@ -101,14 +98,38 @@
     );
 
     onMount(() => {
-        // Runs once when first built
         let timer: ReturnType<typeof setTimeout>;
+        let good: AudioBuffer;
+        let bad: AudioBuffer;
+
+        async function load(url: string) {
+            const data = await fetch(url).then((response) => response.arrayBuffer());
+            return context.decodeAudioData(data);
+        }
+
+        function beep(buffer: AudioBuffer) {
+            const source = context.createBufferSource();
+            const gain = context.createGain();
+
+            source.buffer = buffer;
+            gain.gain.value = 0.25;
+            source.connect(gain).connect(context.destination);
+            source.start();
+            return source;
+        }
 
         // function for Fixing Tickspeed of Flood Lines on deploy
         function floodTick() {
+            let flood: AudioBufferSourceNode | undefined;
+            let frame = 0;
+
             // Adjust flood speed to browser performance.
             line = Math.min(line + LINES_PER_FRAME, FLOODEND);
             char = 0;
+            if (frame++ % FLOOD_BEEP_EVERY === 0) {
+                flood?.stop();
+                flood = beep(bad);
+            }
             if (line < FLOODEND) {
                 requestAnimationFrame(floodTick);
             } else {
@@ -123,6 +144,9 @@
             }
             
             if (char < LINES[line].text.length) {
+                if (LINES[line].charTimeMs > 0) {
+                    beep(LINES[line].style === 'error' ? bad : good);
+                }
                 char = LINES[line].charTimeMs === 0 ? LINES[line].text.length : char + 1;
                 timer = setTimeout(tick, LINES[line].charTimeMs);
             } else {
@@ -139,7 +163,14 @@
 
         }
 
-        timer = setTimeout(tick, LINES[0].pauseMs);
+        void (async () => {
+            [good, bad] = await Promise.all([
+                load('/audio/crash_sounds/beep.mp3'),
+                load('/audio/crash_sounds/beep_bad.mp3')
+            ]);
+            timer = setTimeout(tick, LINES[0].pauseMs);
+        })();
+
         return () => {
             clearTimeout(timer);
         };
@@ -153,48 +184,6 @@
             0 0 3px rgba(241 47 47 / 0.9),
             0 0 10px rgb(241 47 47 / 0.8);
     }
-
-    .cursor {
-        display: inline-block;
-        width: 0.65rem;
-        height: 1.1em;
-        vertical-align: text-bottom;
-        background: currentColor;
-        animation: blink 1s steps(1) infinite;
-    }
-
-
-    .screen {
-        position: fixed;
-        inset: 0;
-        padding: 2.5rem 3rem;
-        background: #0b100d;
-        color: #5cf2b0;
-        font:
-            20px/1.45 ui-monospace,
-            'SF Mono',
-            Menlo,
-            monospace;
-
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        text-shadow:
-            0 0 3px rgb(92 242 176 / 0.9),
-            0 0 10px rgb(92 242 176 / 0.8);
-    }
-
-    p {
-        white-space: pre;
-        margin: 0;
-    }
-
-
-    @keyframes blink {
-        50% {
-            opacity: 0;
-        }
-    }
-
 
 </style>
 
