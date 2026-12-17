@@ -7,14 +7,14 @@
     const BASEPAUSE = 300;
     const SCALE = 2;
     const BASECHARTIME = 35;
-    const FLOODCOUNT = 200;
+    const FLOODCOUNT = 150;
     const FLOODSCALE = 0.9;
     const FLOOD_BEEP_EVERY = 3;
-    const ROWS = 26;
+    const ROWS = 24;
     const COUNTMAX = 10;
     const COUNTMIN = 2;
     const REPEAT = Math.floor(Math.min(BASECHARTIME / SCALE, BASEPAUSE / SCALE))
-    const END_PAUSE_MS = 1200;
+    const END_PAUSE_MS = 1400;
     const LINES_PER_FRAME = 2;
 
     let line = $state(0);
@@ -29,9 +29,9 @@
         {text: '[######.................]', style: 'normal', charTimeMs: 10, pauseMs: Math.max(BASEPAUSE, Math.floor(Math.random() * BASEPAUSE * SCALE))},
         {text: '[##############.........]', style: 'normal', charTimeMs: 10, pauseMs: Math.max(BASEPAUSE, Math.floor(Math.random() * BASEPAUSE * SCALE))},
         {text: '[#####################..]', style: 'normal', charTimeMs: 10, pauseMs: Math.max(BASEPAUSE, Math.floor(Math.random() * BASEPAUSE * SCALE))},
-		{text: '- - -', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
+		{text: '_ _ _ _', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
         {text: 'ERROR', style: 'error', charTimeMs: BASECHARTIME * 2, pauseMs: BASEPAUSE},
-        {text: '- - -', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
+        {text: '- - - -', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
 		{text: 'Error at line 42', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
 		{text: 'Error at line 1001', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
 		{text: 'Error at line 2048', style: 'error', charTimeMs: BASECHARTIME, pauseMs: BASEPAUSE},
@@ -179,23 +179,54 @@
 
 <style>
     .error {
-        color: #ff5a4e;
-        text-shadow:
-            0 0 3px rgba(241 47 47 / 0.9),
-            0 0 10px rgb(241 47 47 / 0.8);
+        color: #bc4a42;
+    }
+
+    .load {
+        display: flex;
+        letter-spacing: 0;
+    }
+
+    .load span {
+        flex: 0 0 auto;
+        width: 0.54em;
+        text-align: center;
+        overflow: hidden;
     }
 
 </style>
 
 <div class="screen">
     {#each LINES.slice(start, line) as item, i (start + i)}
-        <p class={item.style}>{item.text}</p>
+        {#if item.text.startsWith('[')}
+            <p class="load {item.style}">
+                {#each item.text.split('') as cell}
+                <span>{cell}</span>
+                {/each}
+            </p>
+        {:else}
+            <p class={item.style}>{item.text}</p>
+        {/if}
     {/each}
 
     {#if active}
-        <p class={active.style}>
-            {active.text.slice(0, char)}{#if line < FLOODSTART || line >= FLOODEND }<span class="cursor"></span>{/if}
-        </p>
+        {#if active.text.startsWith('[')}
+            <p class="load {active.style}">
+                {#each active.text.slice(0, char).split('') as cell}
+                    <span>{cell}</span>
+                {/each}
+                {#if line < FLOODSTART || line >= FLOODEND}
+                    <span class="cursor"></span>
+                {/if}
+            </p>
+        {:else}
+            <p class={active.style}>
+                {active.text.slice(0, char)}
+                {#if line < FLOODSTART || line >= FLOODEND}
+                    <span class="cursor"></span>
+                {/if}
+            </p>
+        {/if}
     {:else}
         <p><span class="cursor"></span></p>
     {/if}

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import './layout.css';
 	import favicon from '#lib/assets/Favicon.png';
-	import '@fontsource/tiny5';
+	import '@fontsource/tiny5'
 
-	let { children }: LayoutProps = $props();
+	let { children } = $props();
 </script>
 
 <svelte:head>

@@ -1,44 +1,39 @@
 <style>
+    .bar {
+        width: 100%;
+        height: 2.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        padding-left: 1.5rem;
+        font-size: 24px;
+        font-family: 'jixellation', monospace;
+        background: #3aa153;
+        color: #0b100d;
+        text-align: center;
+        letter-spacing: 0.2em;
+        text-shadow: none;
+    }
+
     .crt {
         position: fixed;
         inset: 0;
+        display: flex;
+        flex-direction: column;
         background: #020806;
-        color: #8cff9a;
-        font:
-            16px/1.5 ui-monospace,
-            'SF Mono',
-            monospace;
-        text-shadow: 0 0 6px #1a7a3a;
+        color: #3aa153;
     }
 
     header,
     .body {
-        position: relative;
-        z-index: 1;
+        display: flex;
+        margin-left: auto;
+        align-self: stretch
     }
 
     header {
-        display: flex;
+        width: 100%;
         
-    }
-
-    .lines {
-        position: absolute;
-        inset: 0;
-        z-index: 2;
-        overflow: hidden;
-        pointer-events: none;
-    }
-
-    .lines::after {
-    content: '';
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: -25vh;
-        height: 25vh;
-        background: linear-gradient(to bottom, transparent, rgb(92 242 176 / 0.07), transparent);
-        animation: beam 12s linear infinite;
     }
 
     @keyframes beam {
@@ -51,8 +46,7 @@
 
 <div class="crt">
     <header>
-        <span>SEVASTOPOL // TERMINAL</span>
-        <span>USER: RIO</span>
+        <div class="bar">PERSONAL TERMINAL</div>
     </header>
 
     <div class="body">

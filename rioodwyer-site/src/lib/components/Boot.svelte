@@ -17,12 +17,12 @@
         display: grid;
         place-items: center;
         padding: 0.64rem 0;
-        font-size: clamp(1.5rem, 5vw, 3.75rem);
-        font-family: 'Tiny5', monospace;
-        background: #b6ff3b;
+        font-size: 40px;
+        font-family: 'jixellation', monospace;
+        background: #276637;
         color: #0b100d;
         text-align: center;
-        letter-spacing: 0.2em;
+        letter-spacing: 0.1em;
         text-shadow: none;
         animation: pulse 1.75s steps(1) infinite;
     }
@@ -34,7 +34,8 @@
     }
 </style>
 
-
-<div class="screen signin">
-    <p class="bar">PRESS ANY KEY TO BOOT</p>
+<div class="crt">
+    <div class="screen signin">
+        <p class="bar">PRESS ANY KEY TO BOOT</p>
+    </div>
 </div>

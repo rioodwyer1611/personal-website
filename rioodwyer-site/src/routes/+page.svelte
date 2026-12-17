@@ -8,6 +8,7 @@
 	let context: AudioContext | undefined = $state();
 	let audio: HTMLAudioElement | undefined;
 	let current = '';
+	let musicGain: GainNode | undefined;
 
 	const TRACKS = [
         '/audio/one.mp3',
@@ -40,7 +41,8 @@
 		low.frequency.value = 1600;
 
 		const gain = context.createGain();
-		gain.gain.value = 0.45;
+		gain.gain.value = 0;
+		musicGain = gain;
 
 		source.connect(low).connect(gain).connect(context.destination);
 
@@ -55,9 +57,15 @@
 
 		});
 
-		const unlocking = audio.play();
-		audio.pause();
-		unlocking.catch(() => {});
+		audio.muted = true;
+		audio.play().then(() => {
+			if (!audio) {
+				return;
+			}
+			audio.pause();
+			audio.currentTime = 0;
+			audio.muted = false;
+		}).catch(() => {});
 
 		stage = 'crash';
 	}
@@ -69,7 +77,11 @@
 			return;
 		}
 
-		audio.currentTime = 0;
+		if (musicGain) {
+			musicGain.gain.value = 0.45;
+		}
+
+		audio.muted = false;
 		audio.play().catch((error) => console.error('Music failed', error));
 	}
 
@@ -77,6 +89,7 @@
 
 {#if stage === 'boot'}
 	<Boot onboot={boot}/>
+	<!-- <Terminal /> -->
 {:else if stage === 'crash' && context}
 	<Crash {context} ondone={startMusic} />
 {:else}
@@ -88,16 +101,18 @@
 
 <style>
 	.lines {
-        position: absolute;
+        position: fixed;
+		z-index: 2;
         inset: 0;
         pointer-events: none;
         background:
-            repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.15) 0 4px, transparent 4px 10px);
-        animation: roll 1s linear infinite;
+            repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.15) 0 2px, transparent 2px 4px);
+        animation: roll 3s linear infinite;
     }
 
 	.glass {
-        position: absolute;
+        position: fixed;
+		z-index: 2;
         inset: 0;
         background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.5));
         pointer-events: none;
