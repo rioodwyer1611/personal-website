@@ -179,7 +179,7 @@
 
 <style>
     .error {
-        color: #bc4a42;
+        color: #d24242;
     }
 
     .load {

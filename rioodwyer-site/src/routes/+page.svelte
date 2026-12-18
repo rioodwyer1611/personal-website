@@ -88,8 +88,8 @@
 </script>
 
 {#if stage === 'boot'}
-	<Boot onboot={boot}/>
-	<!-- <Terminal /> -->
+	<!-- <Boot onboot={boot}/> -->
+	<Terminal />
 {:else if stage === 'crash' && context}
 	<Crash {context} ondone={startMusic} />
 {:else}
@@ -114,7 +114,7 @@
         position: fixed;
 		z-index: 2;
         inset: 0;
-        background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.5));
+        background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.75));
         pointer-events: none;
     }
 

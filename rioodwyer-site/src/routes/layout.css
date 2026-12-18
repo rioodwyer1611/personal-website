@@ -16,8 +16,6 @@
     padding-left: 1px;
 }
 
-
-
 @keyframes blink {
     50% {
         opacity: 0;
@@ -34,10 +32,18 @@
     position: fixed;
     inset: 0;
     padding: 2.5rem 3rem;
-    background: #0b100d;
-    color: #3aa153;
+    background: #18301A;
+    color: #42d266;
     font-family: 'jixellation', monospace;
     font-size: 24px;
     text-transform: uppercase;
     letter-spacing: 0.06em;
+}
+
+html {
+    background: #18301A;
+}
+
+body {
+    background: #18301A;
 }
