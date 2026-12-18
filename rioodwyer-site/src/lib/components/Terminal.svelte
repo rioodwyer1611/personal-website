@@ -1,4 +1,59 @@
 <script lang="ts">
+    const folders = [
+        {
+            name: 'ABOUT ME',
+            posts: ['A QUICK INTRODUCTION', 'WHAT AM I UP TO?', 'GET IN CONTACT'],
+        },
+        {
+            name: 'PROJECTS',
+            posts: ['PLACEHOLDER']
+        },
+        {
+            name: 'EXPERIENCE',
+            posts: ['PLACEHOLDER']
+        },
+        {
+            name: 'FIELD LOG',
+            posts: ['PLACEHOLDER']
+        }
+    ];
+
+    let folder = $state(0);
+    let post = $state(0);
+
+    let titles = $derived(folders[folder].posts);
+    let hit = $state('');
+
+    function blip(id: string, apply: () => void) {
+        hit = '';
+        requestAnimationFrame(() => {
+            hit = id;
+            setTimeout(apply, 100)
+        });
+
+        const audio = new Audio('/audio/crash_sounds/beep.mp3');
+        audio.volume = 0.3;
+        void audio.play();
+        void audio.play();
+    }
+
+    function chooseFolder(index: number) {
+        folder = index;
+        post = 0;
+        blip('folder-' + index, () => {
+            folder = index;
+            post = 0;
+        });
+    }
+
+    function choosePost(index: number) {
+        post = index;
+        blip('post-' + index, () => {
+            post = index;
+        });
+    }
+
+
 </script>
 
 <style>
@@ -86,31 +141,16 @@
         border-width: 2px 10px;
         color: #e7ffe3;
     }
-
-    .folder.on::before {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: calc(100% + 10px + 0.6rem);
-        width: 2px;
-        height: calc(5.25vh + 1.7rem);
-        background: repeating-linear-gradient(
-            to bottom,
-            #3aa153 0 4px,
-            transparent 4px 8px
-        );
-    }
     
     .folder.on::after {
         content: '';
         position: absolute;
-        top: calc(5.5vh / 2 - 2px);
+        top: 50%;
         left: calc(100% + 10px);
-        width: 1.25rem;
-        height: calc(50% - 5.5vh / 2 + 2px);
-        background:
-            linear-gradient(#e7ffe3, #e7ffe3) left bottom / 0.6rem 2px no-repeat,
-            linear-gradient(#e7ffe3, #e7ffe3) 0.6rem bottom / 2px 100% no-repeat;
+        width: 0.6rem;
+        height: 2px;
+        transform: translateY(-50%);
+        background: #e7ffe3
     }
 
     .label {
@@ -122,6 +162,8 @@
     }
 
     .dock {
+        --post-y: calc(var(--post) * (5.5vh + 0.85rem) + 2.75vh);
+        --folder-y: calc(var(--folder) * (17vh + 0.85rem) + 8.5vh);
         display: flex;
         align-items: flex-start;
         gap: 1.25rem;
@@ -129,6 +171,7 @@
     }
 
     .posts {
+        position: relative;
         display: flex;
         flex-direction: column;
         gap: 0.85rem;
@@ -164,6 +207,32 @@
             );
     }
 
+    .posts::before {
+        content: '';
+        position: absolute;
+        left: calc(0.6rem - 1.25rem);
+        width: 2px;
+        transform: translateX(-1px);
+        top: 2.75vh;
+        height: calc((var(--count) - 1) * (5.5vh + 0.85rem));
+        background: repeating-linear-gradient(
+            to bottom,
+            #3aa153 0 4px,
+            transparent 4px 8px
+        );
+    }
+
+    .posts::after {
+        content: '';
+        position: absolute;
+        left: calc(0.6rem - 1.25rem);
+        width: 2px;
+        transform: translateX(-1px);
+        top: min(var(--post-y), var(--folder-y));
+        height: max(0px, calc(max(var(--post-y), var(--folder-y)) - min(var(--post-y), var(--folder-y))));
+        background: #e7ffe3;
+    }
+
     .post.on {
         background: rgb(58 161 83 / 0.4);
         color: #e7ffe3;
@@ -181,6 +250,10 @@
         background: #e7ffe3;
     }
 
+    .hit {
+        animation: pick 200ms steps(2, end);
+    }
+
     @keyframes beam {
         to {
             transform: translateY(150vh);
@@ -193,6 +266,12 @@
         }
     }
 
+    @keyframes pick {
+        50% {
+            opacity: 0;
+        }
+    }
+
 </style>
 
 <div class="crt">
@@ -201,19 +280,39 @@
     </header>
 
     <div class="body">
-        <div class="dock">
+        <div class="dock"
+        style:--folder={folder}
+        style:--post={post}
+        style:--count={titles.length}
+        >
             <nav class="folders">
                 <p class="label">FOLDERS</p>
-                <div class="folder on">ABOUT ME</div>
-                <div class="folder">PROJECTS</div>
-                <div class="folder">EXPERIENCE</div>
-                <div class="folder">FIELD LOG</div>
+                {#each folders as item, i (item.name)}
+                    <button
+                        type="button"
+                        class="folder"
+                        class:hit={hit === 'folder-' + i}
+                        class:on={folder === i}
+                        class:below={folder === i && post > 0}
+                        onclick={() => chooseFolder(i)}>
+                        {item.name}
+                    </button>
+                {/each}
             </nav>
-            <section class="posts">
-                <div class="post on">A QUICK INTRODUCTION</div>
-                <div class="post">WHAT AM I UP TO?</div>
-                <div class="post">GET IN CONTACT</div>
-            </section>
+            {#if titles.length}
+                <section class="posts">
+                    {#each titles as title, i (title)}
+                        <button
+                            type="button"
+                            class="post"
+                            class:hit={hit === 'post-' + i}
+                            class:on={post === i}
+                            onclick={() => choosePost(i)}>
+                            {title}
+                        </button>
+                    {/each}
+                </section>
+            {/if}
         </div>
     </div>
 
