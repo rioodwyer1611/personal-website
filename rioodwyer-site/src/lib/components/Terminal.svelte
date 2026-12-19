@@ -1,28 +1,45 @@
 <script lang="ts">
-    const folders = [
-        {
-            name: 'ABOUT ME',
-            posts: ['A QUICK INTRODUCTION', 'WHAT AM I UP TO?', 'GET IN CONTACT'],
-        },
-        {
-            name: 'PROJECTS',
-            posts: ['PLACEHOLDER']
-        },
-        {
-            name: 'EXPERIENCE',
-            posts: ['PLACEHOLDER']
-        },
-        {
-            name: 'FIELD LOG',
-            posts: ['PLACEHOLDER']
-        }
-    ];
+    import { marked } from 'marked';
+	import path from 'path';
+
+    // Let it be known that this is tutorial code.
+    // Marked is such a strange and uniqye thing that I will learn at some point.
+    const files = import.meta.glob('../posts/**/*.md', {
+        query: '?raw',
+        import: 'default',
+        eager: true
+    });
+
+    function parse(raw: string) {
+        const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(raw.trim());
+        const meta = match?.[1] ?? '';
+        const body = match?.[2] ?? raw;
+        const title = /^title:\s*(.+)$/m.exec(meta)?.[1]?.trim() ?? 'UNTITLED';
+        return { title, body };
+    }
+
+    const folders = Object.entries(files)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .reduce<{ name: string; posts: { title: string; body: string }[] }[]>((list, [path, raw]) => {
+            const dir = path.split('/').at(-2) ?? '';
+            const name = dir.replace(/^\d+-/, '').replace(/-/g, ' ').toUpperCase();
+            let group = list.find((item) => item.name === name);
+            if (!group) {
+                group = { name, posts: [] };
+                list.push(group);
+            }
+            group.posts.push(parse(raw as string));
+            return list;
+        }, []);
 
     let folder = $state(0);
     let post = $state(0);
 
     let titles = $derived(folders[folder].posts);
     let hit = $state('');
+
+    let open = $state(false);
+    let html = $derived(marked.parse(titles[post]?.body ?? '', { async: false }) as string);
 
     function blip(id: string, apply: () => void) {
         hit = '';
@@ -34,7 +51,6 @@
         const audio = new Audio('/audio/crash_sounds/beep.mp3');
         audio.volume = 0.3;
         void audio.play();
-        void audio.play();
     }
 
     function chooseFolder(index: number) {
@@ -43,13 +59,15 @@
         blip('folder-' + index, () => {
             folder = index;
             post = 0;
+            open = false;
         });
     }
 
     function choosePost(index: number) {
-        post = index;
+        const same = post === index;
         blip('post-' + index, () => {
             post = index;
+            open = same ? !open : false;
         });
     }
 
@@ -98,7 +116,9 @@
     .body {
         display: flex;
         margin-left: auto;
-        align-self: stretch
+        align-self: stretch;
+        flex-direction: column;
+        justify-content: flex-end;
     }
 
     header {
@@ -194,7 +214,7 @@
     .post:not(.on)::before {
         content: '';
         position: absolute;
-        right: 100%;
+        right: calc(100% + 2px);
         top: 50%;
         width: calc(1.25rem - 0.6rem);
         height: 2px;
@@ -212,7 +232,7 @@
         position: absolute;
         left: calc(0.6rem - 1.25rem);
         width: 2px;
-        transform: translateX(-1px);
+        transform: translate(-1px, -1px);
         top: 2.75vh;
         height: calc((var(--count) - 1) * (5.5vh + 0.85rem));
         background: repeating-linear-gradient(
@@ -227,7 +247,7 @@
         position: absolute;
         left: calc(0.6rem - 1.25rem);
         width: 2px;
-        transform: translateX(-1px);
+        transform: translate(-1px, -1px);
         top: min(var(--post-y), var(--folder-y));
         height: max(0px, calc(max(var(--post-y), var(--folder-y)) - min(var(--post-y), var(--folder-y))));
         background: #e7ffe3;
@@ -242,12 +262,21 @@
     .post.on::after {
         content: '';
         position: absolute;
-        right: 100%;
+        right: calc(100% + 2px);
         top: 50%;
         width: calc(1.25rem - 0.6rem);
         height: 2px;
         transform: translateY(-50%);
         background: #e7ffe3;
+    }
+
+    .reader {
+        flex: 1;
+        overflow: auto;
+        margin-bottom: 1.5rem;
+        font-family: 'jixellation', monospace;
+        font-size: 18px;
+        line-height: 1.4;
     }
 
     .hit {
@@ -301,17 +330,22 @@
             </nav>
             {#if titles.length}
                 <section class="posts">
-                    {#each titles as title, i (title)}
+                    {#each titles as title, i (title.title)}
                         <button
                             type="button"
                             class="post"
                             class:hit={hit === 'post-' + i}
                             class:on={post === i}
                             onclick={() => choosePost(i)}>
-                            {title}
+                            {title.title}
                         </button>
                     {/each}
                 </section>
+            {/if}
+            {#if open}
+                <article class="reader">
+                    {@html html}
+                </article>
             {/if}
         </div>
     </div>
