@@ -32,43 +32,69 @@
             return list;
         }, []);
 
-    let folder = $state(0);
-    let post = $state(0);
+    let folder = $state(-1);
+    let post = $state(-1);
 
-    let titles = $derived(folders[folder].posts);
+    let titles = $derived(folder < 0 ? [] : folders[folder].posts);
     let hit = $state('');
 
     let open = $state(false);
     let html = $derived(marked.parse(titles[post]?.body ?? '', { async: false }) as string);
 
-    function blip(id: string, apply: () => void) {
-        hit = '';
-        requestAnimationFrame(() => {
-            hit = id;
-            setTimeout(apply, 100)
-        });
+    const CLOSETIME = 280;
+    const BLIPTIME = 100;
 
+    let phase = $state<'idle' | 'out' | 'in'>('idle');
+
+    function chooseFolder(index: number) {
         const audio = new Audio('/audio/crash_sounds/beep.mp3');
         audio.volume = 0.3;
         void audio.play();
-    }
 
-    function chooseFolder(index: number) {
-        folder = index;
-        post = 0;
-        blip('folder-' + index, () => {
+        swap(() => {
+            if (open) {
+                open = false;
+            }
+
             folder = index;
             post = 0;
-            open = false;
         });
     }
 
     function choosePost(index: number) {
         const same = post === index;
-        blip('post-' + index, () => {
+        const audio = new Audio('/audio/crash_sounds/beep.mp3');
+        audio.volume = 0.3;
+        void audio.play();
+
+
+        swap(() => {
+            if (same && open) {
+                open = false;
+                return;
+            }
+
             post = index;
-            open = same ? !open : false;
+            open = same;
         });
+    }
+
+    function unfold(node: HTMLElement, { duration = CLOSETIME }: { duration?: number } = {}) {
+        return {
+            duration,
+            css: (t: number) => `transform: scaleY(${t}); transform-origin: center;`
+        };
+    }
+
+    function swap(apply: () => void) {
+        phase = 'out';
+        setTimeout(() => {
+            apply();
+            phase = 'in';
+            setTimeout(() => {
+                phase = 'idle';
+            }, 100);
+        }, 100);
     }
 
 
@@ -156,6 +182,14 @@
         letter-spacing: 0.05em;
     }
 
+    .folder.out::after {
+        opacity: 0;
+    }
+
+    .folder.in::after {
+        animation: pick-in 100ms steps(1);
+    }
+
     .folder.on {
         position: relative;
         border-width: 2px 10px;
@@ -182,12 +216,21 @@
     }
 
     .dock {
+        --lift: 0px;
         --post-y: calc(var(--post) * (5.5vh + 0.85rem) + 2.75vh);
-        --folder-y: calc(var(--folder) * (17vh + 0.85rem) + 8.5vh);
+        --folder-y: calc(var(--folder) * (17vh + 0.85rem) + 8.5vh + var(--lift));
         display: flex;
         align-items: flex-start;
         gap: 1.25rem;
         width: 100%;
+    }
+
+    .dock.reading {
+        --lift: 4rem;
+    }
+
+    .dock.reading .posts {
+        margin-top: calc(20px + 0.85rem - var(--lift));
     }
 
     .posts {
@@ -232,9 +275,9 @@
         position: absolute;
         left: calc(0.6rem - 1.25rem);
         width: 2px;
-        transform: translate(-1px, -1px);
-        top: 2.75vh;
-        height: calc((var(--count) - 1) * (5.5vh + 0.85rem));
+        transform: translateX(-1px);
+        top: calc(2.75vh - 1px);
+        height: calc((var(--count) - 1) * (5.5vh + 0.85rem) + 2px);
         background: repeating-linear-gradient(
             to bottom,
             #3aa153 0 4px,
@@ -247,9 +290,9 @@
         position: absolute;
         left: calc(0.6rem - 1.25rem);
         width: 2px;
-        transform: translate(-1px, -1px);
-        top: min(var(--post-y), var(--folder-y));
-        height: max(0px, calc(max(var(--post-y), var(--folder-y)) - min(var(--post-y), var(--folder-y))));
+        transform: translateX(-1px);
+        top: calc(min(var(--post-y), var(--folder-y)) - 1px);
+        height: max(0px, calc(max(var(--post-y), var(--folder-y)) - min(var(--post-y), var(--folder-y)) + 2px));
         background: #e7ffe3;
     }
 
@@ -270,13 +313,58 @@
         background: #e7ffe3;
     }
 
+    .posts.hit::before,
+    .posts.hit::after,
+    .folder.hit::after,
+    .post.hit::before,
+    .post.hit::after {
+        animation: pick 200ms steps(2, end);
+    }
+
+    .posts.out,
+    .posts.out::before,
+    .posts.out::after {
+        opacity: 0;
+    }
+
+    .posts.in {
+        animation: pick-in 100ms steps(1);
+    }
+
     .reader {
+        position: relative;
         flex: 1;
         overflow: auto;
-        margin-bottom: 1.5rem;
+        margin: 0 0 1rem 0;
+        border: 2px solid #3aa153;
         font-family: 'jixellation', monospace;
         font-size: 18px;
         line-height: 1.4;
+        color: #e7ffe3;
+        height: 40vh;
+        margin-top: 0.85rem;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transform-origin: center;
+    }
+
+    .reader::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1.5rem;
+        background: #3aa153;
+        z-index: 1;
+    }
+
+    .reader-body {
+        flex: 1;
+        overflow-y: scroll;
+        margin-top: 1.5rem;
+        padding: 2.25rem 1.25rem 1rem;
     }
 
     .hit {
@@ -301,6 +389,30 @@
         }
     }
 
+    @keyframes unfold {
+        from {
+            transform: scaleY(0);
+        }
+        to {
+            transform: scaleY(1);
+        }
+    }
+
+    @keyframes fold {
+        from {
+            transform: scaleY(1);
+        }
+        to {
+            transform: scaleY(0);
+        }
+    }
+
+    @keyframes pick-in {
+        from {
+            opacity: 0;
+        }
+    }
+
 </style>
 
 <div class="crt">
@@ -310,9 +422,10 @@
 
     <div class="body">
         <div class="dock"
+        class:reading={open}
         style:--folder={folder}
-        style:--post={post}
-        style:--count={titles.length}
+        style:--post={open ? 0 : post}
+        style:--count={open ? 1 : titles.length}
         >
             <nav class="folders">
                 <p class="label">FOLDERS</p>
@@ -323,29 +436,44 @@
                         class:hit={hit === 'folder-' + i}
                         class:on={folder === i}
                         class:below={folder === i && post > 0}
+                        class:in={phase === 'in'}
+                        class:out={phase === 'out'}
                         onclick={() => chooseFolder(i)}>
                         {item.name}
                     </button>
                 {/each}
             </nav>
-            {#if titles.length}
-                <section class="posts">
-                    {#each titles as title, i (title.title)}
+            {#if folder >= 0 && titles.length}
+                <section 
+                class="posts"
+                class:hit={hit !== ''}
+                class:out={phase === 'out'}
+                class:in={phase === 'in'}>
+                    {#if open}
                         <button
                             type="button"
-                            class="post"
-                            class:hit={hit === 'post-' + i}
-                            class:on={post === i}
-                            onclick={() => choosePost(i)}>
-                            {title.title}
+                            class="post on"
+                            onclick={() => choosePost(post)}>
+                            {titles[post].title}
                         </button>
-                    {/each}
+                        <article class="reader" in:unfold>
+                            <div class="reader-body">
+                                {@html html}
+                            </div>
+                        </article>
+                    {:else}
+                        {#each titles as title, i (title.title)}
+                            <button
+                                type="button"
+                                class="post"
+                                class:hit={hit === 'post-' + i || hit.startsWith('folder-')}
+                                class:on={post === i}
+                                onclick={() => choosePost(i)}>
+                                {title.title}
+                            </button>
+                        {/each}
+                    {/if}
                 </section>
-            {/if}
-            {#if open}
-                <article class="reader">
-                    {@html html}
-                </article>
             {/if}
         </div>
     </div>
