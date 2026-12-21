@@ -39,7 +39,6 @@
     let hit = $state('');
 
     let open = $state(false);
-    let html = $derived(marked.parse(titles[post]?.body ?? '', { async: false }) as string);
 
     const CLOSETIME = 280;
     const BLIPTIME = 100;
@@ -96,6 +95,20 @@
             }, 100);
         }, 100);
     }
+
+    function photos(body: string) {
+        return [...body.matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g)].map((match) => ({
+            alt: match[1],
+            src: match[2]
+        }));
+    }
+
+    function textOnly(body: string) {
+        return body.replace(/!\[[^\]]*\]\([^)]+\)/g, '').trim();
+    }
+
+    let film = $derived(photos(titles[post]?.body ?? ''));
+    let html = $derived(marked.parse(textOnly(titles[post]?.body ?? ''), { async: false }) as string);
 
 
 </script>
@@ -333,15 +346,18 @@
 
     .reader {
         position: relative;
-        flex: 1;
+        flex: 0 0 70vh;
+        height: 70vh;
+        max-height: 70vh;
+        min-height: 0;
         overflow: auto;
         margin: 0 0 1rem 0;
         border: 2px solid #3aa153;
-        font-family: 'jixellation', monospace;
+        font-family: 'pixelifysans', monospace;
         font-size: 18px;
+        letter-spacing: 0.04em;
         line-height: 1.4;
         color: #e7ffe3;
-        height: 40vh;
         margin-top: 0.85rem;
         display: flex;
         flex-direction: column;
@@ -361,14 +377,74 @@
     }
 
     .reader-body {
-        flex: 1;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-x: hidden;
         overflow-y: scroll;
         margin-top: 1.5rem;
         padding: 2.25rem 1.25rem 1rem;
     }
 
+    .reader-body :global(p) {
+        margin: 0 0 0.85rem;
+        overflow-wrap: anywhere;
+    }
+
+    .reader-body::-webkit-scrollbar,
+    .film::-webkit-scrollbar {
+        width: 1.5rem;
+        height: 1.5rem;
+        background: #2c4e2b;
+    }
+
+    .reader-body::-webkit-scrollbar-track,
+    .film::-webkit-scrollbar-track {
+        background: #2c4e2b;
+        border-radius: 0;
+    }
+
+    .reader-body::-webkit-scrollbar-thumb,
+    .film::-webkit-scrollbar-thumb {
+        background: #3aa153;
+        border-radius: 0;
+    }
+
+    .reader-body::-webkit-scrollbar-button,
+    .film::-webkit-scrollbar-button {
+        display: none;
+    }
+    
+    .reader-body::-webkit-scrollbar-corner,
+    .film::-webkit-scrollbar-corner {
+        background: #2c4e2b;
+    }
+
+    .reader-body :global(a) {
+        color: #e7ffe3;
+        text-decoration: underline;
+    }
+
     .hit {
         animation: pick 200ms steps(2, end);
+    }
+
+    .film {
+        display: flex;
+        gap: 0.6rem;
+        flex: 0 0 auto;
+        height: 14rem;
+        padding: 0.55rem 0.75rem;
+        overflow-x: scroll;
+        overflow-y: hidden;
+        border-top: 2px solid #3aa153;
+    }
+
+    .film img {
+        flex: 0 0 auto;
+        height: 100%;
+        width: auto;
+        border: 2px solid #3aa153;
+        object-fit: cover;
     }
 
     @keyframes beam {
@@ -410,6 +486,14 @@
     @keyframes pick-in {
         from {
             opacity: 0;
+        }
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+        .reader-body,
+        .film {
+            scrollbar-color: #3aa153 #2c4e2b;
+            scrollbar-width: auto;
         }
     }
 
@@ -460,6 +544,13 @@
                             <div class="reader-body">
                                 {@html html}
                             </div>
+                            {#if film.length}
+                                <div class="film">
+                                    {#each film as pic (pic.src)}
+                                        <img src={pic.src} alt={pic.alt} />
+                                    {/each}
+                                </div>
+                            {/if}
                         </article>
                     {:else}
                         {#each titles as title, i (title.title)}

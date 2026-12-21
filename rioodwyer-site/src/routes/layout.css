@@ -28,6 +28,12 @@
     font-display: swap;
 }
 
+@font-face {
+    font-family: 'pixelifysans';
+    src: url('/fonts/PixelifySans.ttf') format('truetype');
+    font-display: swap;
+}
+
 .screen {
     position: fixed;
     inset: 0;
