@@ -9,6 +9,6 @@ The big responsibiities include managing all the major community engangement act
 
 On a related note, I have also been elected as the Events Officer for the UQ Mahjong Society. This is a much smaller role but I am super grateful for the opportunity to help get people from a variety of backgrounds involved in a game that I love.
 
-![CS Committee](/post-images/cs.jpeg)
-![CS Silly](/post-images/cs_silly.jpeg)
-![Me & Bro](/post-images/me_n_bro.jpeg)
+![UQCS Committee](/post-images/cs.jpeg "Here is a photo of the amazing Computing Society committee that I get to work with in 2027.")
+![CS Committee but Silly](/post-images/cs_silly.jpeg "And heres a silly one.")
+![Me & Bro](/post-images/me_n_bro.jpeg "Photo of my mate and I with out very (very) last minute halloween costumes.")

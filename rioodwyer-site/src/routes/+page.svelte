@@ -88,8 +88,8 @@
 </script>
 
 {#if stage === 'boot'}
-	<Boot onboot={boot}/>
-	<!-- <Terminal /> -->
+	<!-- <Boot onboot={boot}/> -->
+	<Terminal />
 {:else if stage === 'crash' && context}
 	<Crash {context} ondone={startMusic} />
 {:else}

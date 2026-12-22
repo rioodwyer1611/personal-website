@@ -43,6 +43,8 @@
     const CLOSETIME = 280;
     const BLIPTIME = 100;
 
+    const VIDEO = /\.(mp4|webm|mov)$/i;
+
     let phase = $state<'idle' | 'out' | 'in'>('idle');
 
     function chooseFolder(index: number) {
@@ -53,6 +55,7 @@
         swap(() => {
             if (open) {
                 open = false;
+                focus = -1;
             }
 
             folder = index;
@@ -70,11 +73,13 @@
         swap(() => {
             if (same && open) {
                 open = false;
+                focus = -1;
                 return;
             }
 
             post = index;
             open = same;
+            focus = -1;
         });
     }
 
@@ -104,12 +109,31 @@
     }
 
     function textOnly(body: string) {
-        return body.replace(/!\[[^\]]*\]\([^)]+\)/g, '').trim();
+        return body.replace(/!\[[^\]]*\]\([^)\s]+(?:\s+"[^"]*")?\)/g, '');
     }
 
-    let film = $derived(photos(titles[post]?.body ?? ''));
+    function media(body: string) {
+        return [...body.matchAll(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g)].map((match) => ({
+            alt: match[1],
+            src: match[2],
+            note: match[3] ?? '',
+            kind: VIDEO.test(match[2]) ? 'video' as const : 'image' as const
+        }));
+    }
+
+    let film = $derived(media(titles[post]?.body ?? ''));
+    let focus = $state(-1);
     let html = $derived(marked.parse(textOnly(titles[post]?.body ?? ''), { async: false }) as string);
 
+    function show(index: number) {
+        const audio = new Audio('/audio/crash_sounds/beep.mp3');
+        audio.volume = 0.3;
+        void audio.play();
+
+        swap(() => {
+            focus = focus === index ? -1 : index;
+        });
+    }
 
 </script>
 
@@ -432,19 +456,140 @@
         display: flex;
         gap: 0.6rem;
         flex: 0 0 auto;
-        height: 14rem;
+        height: 10rem;
         padding: 0.55rem 0.75rem;
         overflow-x: scroll;
         overflow-y: hidden;
         border-top: 2px solid #3aa153;
     }
 
-    .film img {
+    .stage {
+        flex: 1 1 0;
+        min-height: 0;
+        min-width: 0;
+        margin-top: 1.5rem;
+        padding: 1rem;
+        overflow: hidden;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .stage img,
+    .stage video {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border: 2px solid #3aa153;
+    }
+
+    .film button {
         flex: 0 0 auto;
         height: 100%;
-        width: auto;
+        padding: 0;
         border: 2px solid #3aa153;
+        background: none;
+    }
+
+    .film button.on {
+        border-color: #e7ffe3;
+    }
+
+    .film img,
+    .film video {
+        height: 100%;
+        width: auto;
+        display: block;
         object-fit: cover;
+    }
+
+    .frame img,
+    .frame video {
+        display: block;
+        width: auto;
+        height: auto;
+        min-width: 0;
+        min-height: 0;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border: 2px solid #3aa153
+    }
+
+    .frame {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 0;
+        width: 100%;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+    }
+
+    .reader-body.out,
+    .stage.out,
+    .film.out {
+        opacity: 0;
+    }
+
+    .reader-body.in,
+    .stage.in,
+    .film.in {
+        animation: pick-in 100ms steps(1);
+    }
+
+    .caption {
+        flex: 0 0 auto;
+        width: 100%;
+        text-align: center;
+        color: #e7ffe3;
+    }
+
+    .caption p {
+        margin: 0;
+    }
+
+    .caption-title {
+        letter-spacing: 0.06em;
+    }
+
+    .close {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 2;
+        width: 1.5rem;
+        height: 1.5rem;
+        padding: 0;
+        border: 0;
+        background: #2c4e2b;
+        color: #e7ffe3;
+        font-family: 'jixellation', monospace;
+        font-size: 16px;
+        line-height: 1.5rem;
+        cursor: pointer;
+    }
+
+    .reader-body :global(ul),
+    .reader-body :global(ol) {
+        margin: 0 0 0.85rem 1.25rem;
+        padding-left: 1.25rem;
+    }
+
+    .reader-body :global(ul) {
+        list-style: '▸ ';
+    }
+
+    .reader-body :global(ol) {
+        list-style: decimal;
+    }
+
+    .reader-body :global(li) {
+        margin: 0.2rem 0;
     }
 
     @keyframes beam {
@@ -520,8 +665,8 @@
                         class:hit={hit === 'folder-' + i}
                         class:on={folder === i}
                         class:below={folder === i && post > 0}
-                        class:in={phase === 'in'}
-                        class:out={phase === 'out'}
+                        class:in={phase === 'in' && !open}
+                        class:out={phase === 'out' && !open}
                         onclick={() => chooseFolder(i)}>
                         {item.name}
                     </button>
@@ -531,8 +676,8 @@
                 <section 
                 class="posts"
                 class:hit={hit !== ''}
-                class:out={phase === 'out'}
-                class:in={phase === 'in'}>
+                class:out={phase === 'out' && !open}
+                class:in={phase === 'in' && !open}>
                     {#if open}
                         <button
                             type="button"
@@ -541,13 +686,60 @@
                             {titles[post].title}
                         </button>
                         <article class="reader" in:unfold>
-                            <div class="reader-body">
-                                {@html html}
-                            </div>
+                            {#if focus >= 0}
+                                <button 
+                                    type="button" 
+                                    class="close" 
+                                    onclick={() => show(-1)} 
+                                    aria-label="Back to post">
+                                    X
+                                </button>
+                                <div class="stage"
+                                    class:out={phase === 'out'}
+                                    class:in={phase === 'in'}>
+                                    <div class="frame">
+                                    {#if film[focus].kind === 'video'}
+                                        <!-- svelte-ignore a11y_media_has_caption-->
+                                        <video src={film[focus].src} controls autoplay></video>
+                                    {:else}
+                                        <img src={film[focus].src} alt={film[focus].alt} />
+                                    {/if}
+                                    </div>
+                                    <div class="caption">
+                                        <p class="caption-title">
+                                            {film[focus].alt}
+                                        </p>
+                                        {#if film[focus].note}
+                                            <p>
+                                                {film[focus].note}
+                                            </p>
+                                        {/if}
+                                    </div>
+                                </div>
+                            {:else}
+                                <div 
+                                    class="reader-body"
+                                    class:out={phase === 'out'}
+                                    class:in={phase === 'in'}>
+                                    {@html html}
+                                </div>
+                            {/if}
                             {#if film.length}
-                                <div class="film">
-                                    {#each film as pic (pic.src)}
-                                        <img src={pic.src} alt={pic.alt} />
+                                <div class="film"
+                                    class:out={phase === 'out'}
+                                    class:in={phase === 'in'}>
+                                    {#each film as pic, i (pic.src)}
+                                        <button
+                                            type="button"
+                                            class:on={focus === i}
+                                            onclick={() => show(i)}>
+                                            {#if pic.kind === 'video'}
+                                                <!-- svelte-ignore a11y_media_has_caption -->
+                                                <video src={pic.src} muted preload="metadata"></video>
+                                            {:else}
+                                                <img src={pic.src} alt={pic.alt} />
+                                            {/if}
+                                        </button>
                                     {/each}
                                 </div>
                             {/if}

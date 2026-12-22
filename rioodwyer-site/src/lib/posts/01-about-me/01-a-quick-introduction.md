@@ -2,7 +2,7 @@
 title: A QUICK INTRODUCTION
 ---
 
-Welcome to my website! My name is Rio O'Dwyer and at current I am going into my third year of Computer Science combined with a Master of Data Science at the University of Queensland.
+Welcome to my website! My name is Rio O'Dwyer and at present, I am going into my third year of Computer Science combined with a Master of Data Science at the University of Queensland.
 
 I spend a lot of my time bouncing around the different fields of computer science, and dabbling in a variety of unique projects in an effort to explore a piece of everything this field has to offer. Recently, a lot of my work has been in and around Game Making in Godot, Sveltekit (used for this website), as well as a variety of other ML projects in an effort to get ahead at Uni. I also am a big fan of Hackathons, I have a special place in my heart for presenting fun projects and with how much larp is going around at the moment, I dont see why you can't just have fun with the whole thing.
 If you want to see some cool stuff, check out my __Projects__ folder, which features some hackathon projects, uni work and some fun little things I do on the side.
@@ -16,6 +16,6 @@ Otherwise, music is also a big love for me. While I have not (yet) learned to pl
 
 Feel free to click around the site to find out some more about what I am up to and maybe even some little, fun secrets.
 
-![Ball](/post-images/acu_ball.JPEG)
-![Labubu](/post-images/labubu.JPG)
-![Beer](/post-images/beer.heic)
+![ACU Ball](/post-images/acu_ball.JPEG "One of my favourite photos of me and my girlfriend at her Uni Ball.")
+![Labubu](/post-images/labubu.JPG "Big ups to the Sunnybank labubu vending machine.")
+![Tuff Throne Pic](/post-images/beer.jpg "A cool photo from the Sun World in Ba Na Hills, Vietnam.")
