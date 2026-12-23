@@ -8,9 +8,28 @@ This one was a fun one. Last minute, I was given the opportunity to join my two 
 
 __The Design Process:__
 
+We walked into this competition with a scattering of goals and a bag of parts, including an old touch screen monitor that we had skinned for its screen, a couple different boards, Peter's brother's 3D printer and less than 24 hours. Given the recent release of the new touchscreen mac, and its steep $1300 upcharge, we decided that a cost-effective (and actually useful) touch screen clip on was the best way to go. Equally, the name 'Orange' was a last minute decision to poke a little bit of fun at the megacorp we were copying.
+
 __The Technical Stuff:__
 
+- Swift (Mac Application for Gesture Integration)
+- C#
+- Anthropic API Key
+- OpenSCAD (3D-printed frame)
+- HTML (Website)
+
+Clips onto the existing magnets in the top corners of your mac using magnetic strips. The glass touchscreen panel sits in a 3D-printed lid. The current prototype requires a USB connection to connect the ILITEK controller (which reads the PCAP (projected-capacitive) sensor) and the laptop so touch inputs can be registered.
+
+A swift app sits on top of this, allowing for the main three finger hold action which brings up the action scroll wheel.
+
+
 __Still to go:__
+
+
+- Looking to remove the USB cable required to use the hardware. 
+- Find a way to reduce the weight of the case, so even older macs with weaker hinges can use the product.
+- Find an alternative to a Claude API key, or even just hide the integration from clients.
+- Potentially look to launch this as a product under UQ Ventures.
 
 [Check out our website for this product here!](https://orangetouch.vercel.app)
 ![Orange Summary Video](/post-images/orange-images/orange-film.mp4 "A quick video on what our prototype actually does.")
