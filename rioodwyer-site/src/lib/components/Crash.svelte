@@ -4,9 +4,9 @@
     type Style = 'normal' | 'error';
     type Line = { text: string; style: Style; charTimeMs: number; pauseMs: number };
 
-    const BASEPAUSE = 200;
+    const BASEPAUSE = 300;
     const SCALE = 2;
-    const BASECHARTIME = 25;
+    const BASECHARTIME = 35;
     const FLOODCOUNT = 100;
     const FLOODSCALE = 0.9;
     const FLOOD_BEEP_EVERY = 3;

@@ -5,6 +5,7 @@ title: PERSONAL WEBSITE
 I would tell you what this project is but funny enough, you're using it right now! This site is built with the purpose of showing off both myself and my work, alongside getting my hands dirty with the classic web-development process that all CS students must go through.
 
 __The Design Process:__
+
 I was really inspired but the Sevastopol terminal from Alien Isolation, alongside the classic Lear Siegler ADM 3a (see the images below). Near the end of highschool, while I was considering what I wanted to do with my life, these machines were key to my decision to take up computing. My early designs were simple but definitely guided a lot of where the actual implementation ended up.
 
 

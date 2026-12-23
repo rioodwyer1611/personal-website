@@ -735,7 +735,7 @@
                                             onclick={() => show(i)}>
                                             {#if pic.kind === 'video'}
                                                 <!-- svelte-ignore a11y_media_has_caption -->
-                                                <video src={pic.src} muted preload="metadata"></video>
+                                                <video src="{pic.src}#t=1" muted preload="metadata" playsinline></video>
                                             {:else}
                                                 <img src={pic.src} alt={pic.alt} />
                                             {/if}
