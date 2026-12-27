@@ -43,7 +43,7 @@
     const CLOSETIME = 280;
     const BLIPTIME = 100;
 
-    const VIDEO = /\.(mp4|webm|mov)$/i;
+    const VIDEO = /\.(mp4|webm|mov)(#t=[\d.]+)?$/i;
 
     let phase = $state<'idle' | 'out' | 'in'>('idle');
 
@@ -700,7 +700,7 @@
                                     <div class="frame">
                                     {#if film[focus].kind === 'video'}
                                         <!-- svelte-ignore a11y_media_has_caption-->
-                                        <video src={film[focus].src} controls autoplay></video>
+                                        <video src={film[focus].src.split('#')[0]} controls autoplay></video>
                                     {:else}
                                         <img src={film[focus].src} alt={film[focus].alt} />
                                     {/if}
@@ -735,7 +735,7 @@
                                             onclick={() => show(i)}>
                                             {#if pic.kind === 'video'}
                                                 <!-- svelte-ignore a11y_media_has_caption -->
-                                                <video src="{pic.src}#t=1" muted preload="metadata" playsinline></video>
+                                                <video src={pic.src.includes('#t=') ? pic.src : `${pic.src}#t=1`} muted preload="metadata" playsinline></video>
                                             {:else}
                                                 <img src={pic.src} alt={pic.alt} />
                                             {/if}

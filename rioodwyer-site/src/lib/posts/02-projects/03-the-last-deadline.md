@@ -16,5 +16,17 @@ __The Design Process:__
 __The Technical Stuff:__
 
 __Still to go:__
+We have seen a ton of great feedback on steam (without any actual advertisement or anything). Wanna give it a look and leave a review?
+
 
 [Check out our steam release here!](https://store.steampowered.com/app/4750950/The_Last_Deadline/)
+
+
+[Or check us out in the UQCS Showcase page!](https://uqcs.org/showcase/)
+
+![TLD Trailer](/post-images/tld-images/trailer.mp4#t=0.1 "Our steam release's trailer.")
+![Title Page](/post-images/tld-images/title.jpg "The title page for the game.")
+![Procrastination Ending](/post-images/tld-images/proc-end.jpg "(My favourite) one of the many endings for the game (drawn by me).")
+![Beer Pong Game](/post-images/tld-images/ping-pong.jpg "One of the cool minigames you have to play through.")
+![Beer Pour Game](/post-images/tld-images/beer-pour.jpg "Another of the cool minigames.")
+![Game Review](/post-images/tld-images/review.jpg "A post made about our game (we were very surprised.)")

@@ -32,7 +32,7 @@ __Still to go:__
 - Potentially look to launch this as a product under UQ Ventures.
 
 [Check out our website for this product here!](https://orangetouch.vercel.app)
-![Orange Summary Video](/post-images/orange-images/orange-film.mp4 "A quick video on what our prototype actually does.")
+![Orange Summary Video](/post-images/orange-images/orange-film.mp4#t=4 "A quick video on what our prototype actually does.")
 ![What it does](/post-images/orange-images/what-it-does.png "The project features a really simple gesture integration to go alongside the touch screen. Due to time constraints, the features were assisted by the use of a claude API but a lot of these would be better fleshed out with native features to reduce the cost and speed of the integration.")
 ![Showcase of gesture](/post-images/orange-images/circle-to-ask.mp4 "Heres a quick video of my mate using the touchscreen.")
 ![Usage simplified](/post-images/orange-images/use.png "A simple showcase of the usage from the previous video.")
