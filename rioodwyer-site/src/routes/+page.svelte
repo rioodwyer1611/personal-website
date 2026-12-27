@@ -85,15 +85,27 @@
 		audio.play().catch((error) => console.error('Music failed', error));
 	}
 
+	function pauseMusic() {
+		audio?.pause();
+	}
+
+	function resumeMusic() {
+		if (!audio || stage !== 'terminal') {
+			return;
+		}
+
+		audio.play().catch((error) => console.error('Music failed', error));
+	}
+
 </script>
 
 {#if stage === 'boot'}
 	<Boot onboot={boot}/>
-	<!-- <Terminal /> -->
+	<!-- <Terminal onvideostart={pauseMusic} onvideostop={resumeMusic}/> -->
 {:else if stage === 'crash' && context}
 	<Crash {context} ondone={startMusic} />
 {:else}
-	<Terminal />
+	<Terminal onvideostart={pauseMusic} onvideostop={resumeMusic}/>
 {/if}
 
 <div class="lines"></div>

@@ -47,6 +47,11 @@
 
     let phase = $state<'idle' | 'out' | 'in'>('idle');
 
+    let { onvideostart, onvideostop }: {
+        onvideostart?: () => void;
+        onvideostop?: () => void;
+    } = $props();
+
     function chooseFolder(index: number) {
         const audio = new Audio('/audio/crash_sounds/beep.mp3');
         audio.volume = 0.3;
@@ -700,7 +705,13 @@
                                     <div class="frame">
                                     {#if film[focus].kind === 'video'}
                                         <!-- svelte-ignore a11y_media_has_caption-->
-                                        <video src={film[focus].src.split('#')[0]} controls autoplay></video>
+                                        <video src={film[focus].src.split('#')[0]} 
+                                        controls 
+                                        autoplay
+                                        onplay={() => onvideostart?.()}
+                                        onpause={() => onvideostop?.()}
+                                        onended={() => onvideostop?.()}
+                                        ></video>
                                     {:else}
                                         <img src={film[focus].src} alt={film[focus].alt} />
                                     {/if}
