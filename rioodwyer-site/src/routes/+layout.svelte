@@ -7,7 +7,7 @@
 </script>
 
 <svelte:head>
-<title>SimulacRio</title>
+<title>Rio O'Dwyer - Data Scientist</title>
 	<link type="image/png" href={favicon} />
 </svelte:head>
 

@@ -748,7 +748,7 @@
                                                 <!-- svelte-ignore a11y_media_has_caption -->
                                                 <video src={pic.src.includes('#t=') ? pic.src : `${pic.src}#t=1`} muted preload="metadata" playsinline></video>
                                             {:else}
-                                                <img src={pic.src} alt={pic.alt} />
+                                                <img src={pic.src} alt={pic.alt} loading="lazy" decoding="async"/>
                                             {/if}
                                         </button>
                                     {/each}

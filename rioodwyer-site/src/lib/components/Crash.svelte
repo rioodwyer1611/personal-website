@@ -220,12 +220,7 @@
                 {/if}
             </p>
         {:else}
-            <p class={active.style}>
-                {active.text.slice(0, char)}
-                {#if line < FLOODSTART || line >= FLOODEND}
-                    <span class="cursor"></span>
-                {/if}
-            </p>
+            <p class={active.style}>{active.text.slice(0, char)}{#if line < FLOODSTART || line >= FLOODEND}<span class="cursor"></span>{/if}</p>
         {/if}
     {:else}
         <p><span class="cursor"></span></p>
