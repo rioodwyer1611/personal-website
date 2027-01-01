@@ -11,4 +11,6 @@ On a related note, I have also been elected as the Events Officer for the UQ Mah
 
 ![UQCS Committee](/post-images/cs.jpeg "Here is a photo of the amazing Computing Society committee that I get to work with in 2027.")
 ![CS Committee but Silly](/post-images/cs_silly.jpeg "And here's a silly one.")
-![Me & Bro](/post-images/me_n_bro.jpeg "Photo of my mate and I with our very (very) last minute halloween costumes.")
+![Me & Lauren](/post-images/lauren.jpeg "A fun photo from New Years.")
+![More New Years Shots](/post-images/liam.jpg "Another fun photo with a mate of mine.")
+![Halloween 2026](/post-images/me_n_bro.jpeg "Photo of my mate and I with our very (very) last minute halloween costumes.")
