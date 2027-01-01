@@ -7,7 +7,7 @@ title: NUAXION
 Oct 2026 - Present
 
 
-This was an improptue opportunity given to us following the UQ Reality Labs Showcase where I managed to have a chat to Ann Stevens (NUAXION Founder). She offered her business card and asked us to follow up. From there, she gave us the chance to build a couple projects for her upcoming showcase in Japan at the JASHIE 2026 Trade Delegation to Japan (see Kakiin! and Timed Out!).
+This was an impromptu opportunity given to us following the UQ Reality Labs Showcase where I managed to have a chat to Ann Stevens (NUAXION Founder). She offered her business card and asked us to follow up. From there, she gave us the chance to build a couple projects for her upcoming showcase in Japan at the JASHIE 2026 Trade Delegation to Japan (see Kakiin! and Timed Out!).
 
 
 On top of general coding, research, and design, my main role in this contract is delegation and communication with Ann, and some of her associates. I work to ensure that what we are building is actually in-line with the requirements of the project.

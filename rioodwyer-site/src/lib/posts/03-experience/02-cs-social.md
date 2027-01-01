@@ -7,15 +7,15 @@ title: UQ Computing Society
 Oct 2026 - Present
 
 
-# Media Subcomittee
+# Media Subcommittee
 
 Jul 2026 - Oct 2026
 
 
-CS was my first real introduction to clubs at UQ. When I first started at the university, I felt pretty alienated to the campus, since I spent a lot of my time working in a restraunt and saw uni only as a place to get work done. And then, I went to the UQCS gamejam with some friends. Maybe its because we won, but I really enjoyed this experience and loved meeting all of the UQCS staff. From there, I made it my mission to get involved.
+CS was my first real introduction to clubs at UQ. When I first started at the university, I felt pretty alienated to the campus, since I spent a lot of my time working in a restaurant and saw uni only as a place to get work done. And then, I went to the UQCS gamejam with some friends. Maybe it's because we won, but I really enjoyed this experience and loved meeting all of the UQCS staff. From there, I made it my mission to get involved.
 
 
-During the sem 2 intake, I pushed through an application to join the Media Subcomittee for UQCS and, despite my complete lack of experience with any design work, I managed to get a spot on the team with another of my close friends. Working alongside Tyreece (the Media Officer), I learned not only how to use canva, but how to create designs which sponsors actually appreciated.
+During the sem 2 intake, I pushed through an application to join the Media Subcommittee for UQCS and, despite my complete lack of experience with any design work, I managed to get a spot on the team with another of my close friends. Working alongside Tyreece (the Media Officer), I learned not only how to use Canva, but how to create designs which sponsors actually appreciated.
 
 
 Then, the AGM came around. I really only had my eyes on one role, the newfound Social Officer. Previous to this year, the Events Officer role covered two separate fields, competitions and social. While I loved the competitions part of UQCS, the community aspect stood out far more. Luckily enough, I was voted in for the role and have been working away ever since.
